@@ -8,14 +8,16 @@ for tu in ds_tu:
     else:
         d[tu] = 1
 print(d)
-#Bài 6.2
+
+# Bài 6.2
 list1 = input().split()
 list2 = input().split()
 d = {}
 for i in range(len(list1)):
     d[list1[i]] = int(list2[i])
 print(d)
-#Bài 6.3 
+
+# Bài 6.3
 d = {}
 while True:
     s = input()
@@ -23,19 +25,23 @@ while True:
         break
     ten, sl = s.split()
     d[ten] = int(sl)
-    print(d) # Câu a
-#Câu b
-    kq = []
+# Câu a
+print(d)
+
+# Câu b
+kq = []
 for ten in d:
     if d[ten] >= 200:
         kq.append(ten)
-print(", ".join(kq)) 
-#Câu c
+print(", ".join(kq))
+
+# Câu c
 tong = 0
 for ten in d:
     tong += d[ten]
 print(tong)
-#Câu d
+
+# Câu d
 ds_xoa = []
 for ten in d:
     if d[ten] <= 100:
@@ -43,12 +49,14 @@ for ten in d:
 for ten in ds_xoa:
     del d[ten]
 print(d)
-#Câu e
+
+# Câu e
 ten_can_tim = input()
 if ten_can_tim in d:
     d[ten_can_tim] += 100
 print(d)
-#Bài 6.4
+
+# Bài 6.4
 n = int(input())
 S = []
 M = []
@@ -60,15 +68,18 @@ for i in range(n):
 D = {}
 for i in range(n):
     D[S[i]] = M[i]
-#Câu a
+
+# Câu a
 print(S)
 print(M)
 print(D)
-#Câu b
+
+# Câu b
 ds = sorted(D.items(), key=lambda x: x[1])
 D = dict(ds)
 print(D)
-#Câu c
+
+# Câu c
 st = input()
 x = int(input())
 if st in D:
@@ -76,12 +87,14 @@ if st in D:
 else:
     D[st] = x
 print(D)
-#Câu d
+
+# Câu d
 tong = 0
 for k in D:
     tong += D[k]
 print(tong)
-#Câu e
+
+# Câu e
 ds_xoa = []
 for k in D:
     if D[k] >= 150:
@@ -89,7 +102,8 @@ for k in D:
 for k in ds_xoa:
     del D[k]
 print(D)
-#Bai 6.5
+
+# Bài 6.5
 sv = {}
 stt = 1
 while True:

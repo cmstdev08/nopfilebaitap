@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Trắc nghiệm Toán ứng dụng - 100 Câu</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Đảm bảo công thức KaTeX và ma trận không bị tràn trên màn hình nhỏ */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+    .katex {
+      font-size: 1.05em;
+    }
+    .math-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    /* Hiệu ứng xuất hiện mượt cho khung lời giải */
+    @keyframes fadeInSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-explanation {
+      animation: fadeInSlide 0.25s ease-out forwards;
+    }
+
+    /* Tùy chỉnh thanh cuộn gọn gàng */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER & THANH THỐNG KÊ -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Tiêu đề -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+            Σ
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+              Toán ứng dụng – Tài liệu tự ôn tập
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500">
+              100 câu trắc nghiệm (8 chương) • Tự động chấm điểm & giải chi tiết
+            </p>
+          </div>
+        </div>
+
+        <!-- Thanh thống kê -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-center">
+            <div class="text-[11px] font-medium text-slate-500 uppercase">Tiến độ</div>
+            <div id="stat-progress" class="text-sm sm:text-base font-bold text-blue-700">0/100</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-center">
+            <div class="text-[11px] font-medium text-emerald-700 uppercase">Đúng</div>
+            <div id="stat-correct" class="text-sm sm:text-base font-bold text-emerald-700">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-1.5 text-center">
+            <div class="text-[11px] font-medium text-rose-700 uppercase">Sai</div>
+            <div id="stat-wrong" class="text-sm sm:text-base font-bold text-rose-700">0</div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-2.5 py-1.5 text-center">
+            <div class="text-[11px] font-medium text-indigo-700 uppercase">Chính xác</div>
+            <div id="stat-accuracy" class="text-sm sm:text-base font-bold text-indigo-700">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh tiến độ trực quan -->
+      <div class="mt-3 w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+        <div id="progress-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- THANH CÔNG CỤ LỌC & CHẾ ĐỘ -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+      <!-- Bộ lọc Chương & Trạng thái -->
+      <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+        <select id="filter-chapter" class="w-full sm:w-auto flex-1 bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="all">Tất cả 100 câu (8 chương)</option>
+          <option value="1">Chương 1: Ma trận và định thức (1–11)</option>
+          <option value="2">Chương 2: Hệ PT tuyến tính & Ứng dụng KT (12–29)</option>
+          <option value="3">Chương 3: Hàm số, dãy số, chuỗi số (30–43)</option>
+          <option value="4">Chương 4: Đạo hàm và ứng dụng kinh tế (44–60)</option>
+          <option value="5">Chương 5: Tích phân và ứng dụng kinh tế (61–76)</option>
+          <option value="6">Chương 6: Hàm nhiều biến số (77–86)</option>
+          <option value="7">Chương 7: Phương trình vi phân (87–92)</option>
+          <option value="8">Chương 8: Phương trình sai phân (93–100)</option>
+        </select>
+
+        <select id="filter-status" class="w-full sm:w-44 bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="all">Trạng thái: Tất cả</option>
+          <option value="unanswered">Chưa làm</option>
+          <option value="wrong">Làm sai</option>
+        </select>
+      </div>
+
+      <!-- Các nút chức năng -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Chuyển chế độ xem -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button id="btn-mode-single" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-blue-700 shadow-sm transition">
+            Từng câu
+          </button>
+          <button id="btn-mode-list" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            Danh sách
+          </button>
+        </div>
+
+        <button id="btn-shuffle" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition flex items-center gap-1.5">
+          <span>🔀</span> Xáo trộn
+        </button>
+
+        <button id="btn-reset" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1.5">
+          <span>↺</span> Làm lại
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- CỘT HIỂN THỊ CÂU HỎI -->
+      <div class="lg:col-span-8 xl:col-span-9 space-y-4">
+        <div id="quiz-container">
+          <!-- Câu hỏi được render bằng JS tại đây -->
+        </div>
+
+        <!-- Nút điều hướng Câu trước / Câu tiếp theo (chỉ hiện ở chế độ Từng câu) -->
+        <div id="single-nav-controls" class="flex items-center justify-between gap-3 pt-1">
+          <button id="btn-prev" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center gap-2">
+            ← Câu trước
+          </button>
+          <span id="single-counter" class="text-sm font-semibold text-slate-600">
+            Câu 1 / 100
+          </span>
+          <button id="btn-next" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center gap-2">
+            Câu tiếp theo →
+          </button>
+        </div>
+      </div>
+
+      <!-- CỘT BẢNG ĐIỀU HƯỚNG 100 CÂU -->
+      <aside class="lg:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm lg:sticky lg:top-28">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">
+            Bảng câu hỏi (<span id="nav-total-count">100</span>)
+          </h2>
+          <span id="shuffle-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+            Đã xáo trộn
+          </span>
+        </div>
+
+        <!-- Chú thích màu sắc -->
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 mb-3 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> Chưa làm
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Sai
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded border-2 border-blue-600 inline-block"></span> Đang xem
+          </div>
+        </div>
+
+        <!-- Lưới số câu -->
+        <div id="question-grid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5 max-h-[55vh] overflow-y-auto pr-1">
+          <!-- Các nút số câu được render bằng JS -->
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- MODAL XÁC NHẬN LÀM LẠI (Không dùng confirm/alert) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Làm lại toàn bộ bài ôn tập?</h3>
+      <p class="text-sm text-slate-600 mb-5">
+        Tất cả các đáp án bạn đã chọn sẽ được xóa để bạn bắt đầu ôn tập lại từ đầu.
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button id="btn-cancel-reset" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition">
+          Hủy bỏ
+        </button>
+        <button id="btn-confirm-reset" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700 transition">
+          Xác nhận làm lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+      Tài liệu tự ôn tập Toán ứng dụng • 100 câu trắc nghiệm kèm lời giải chi tiết
+    </div>
+  </footer>
+
+  <!-- SCRIPT DỮ LIỆU VÀ LOGIC ỨNG DỤNG -->
+  <script>
+    // Tên các chương
+    const CHAPTER_NAMES = {
+      1: "Chương 1: Ma trận và định thức",
+      2: "Chương 2: Hệ phương trình tuyến tính và ứng dụng kinh tế",
+      3: "Chương 3: Hàm số, dãy số, chuỗi số",
+      4: "Chương 4: Đạo hàm và ứng dụng kinh tế",
+      5: "Chương 5: Tích phân và ứng dụng kinh tế",
+      6: "Chương 6: Hàm nhiều biến số",
+      7: "Chương 7: Phương trình vi phân",
+      8: "Chương 8: Phương trình sai phân"
+    };
+
+    // DANH SÁCH ĐẦY ĐỦ 100 CÂU HỎI, ĐÁP ÁN VÀ LỜI GIẢI CHI TIẾT
+    const QUESTIONS = [
+      // --- CHƯƠNG 1 (1 - 11) ---
+      {
+        id: 1, chapter: 1,
+        q: "Cho $A=\\begin{pmatrix}1&2\\\\3&-1\\end{pmatrix}$ và $B=\\begin{pmatrix}2&0\\\\-1&4\\end{pmatrix}$. Ma trận $A+B$ bằng:",
+        options: {
+          A: "$\\begin{pmatrix}3&2\\\\2&3\\end{pmatrix}$",
+          B: "$\\begin{pmatrix}2&2\\\\3&-4\\end{pmatrix}$",
+          C: "$\\begin{pmatrix}3&0\\\\-3&3\\end{pmatrix}$",
+          D: "$\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$"
+        },
+        answer: "A",
+        explanation: "Cộng từng phần tử tương ứng: $A+B = \\begin{pmatrix}1+2 & 2+0\\\\3+(-1) & -1+4\\end{pmatrix} = \\begin{pmatrix}3&2\\\\2&3\\end{pmatrix}$."
+      },
+      {
+        id: 2, chapter: 1,
+        q: "Tính định thức của ma trận $A=\\begin{pmatrix}1&2&0\\\\3&-1&2\\\\2&1&1\\end{pmatrix}$.",
+        options: { A: "$-1$", B: "$1$", C: "$3$", D: "$5$" },
+        answer: "A",
+        explanation: "Khai triển theo dòng 1: $\\det(A) = 1\\cdot\\det\\begin{pmatrix}-1&2\\\\1&1\\end{pmatrix} - 2\\cdot\\det\\begin{pmatrix}3&2\\\\2&1\\end{pmatrix} + 0 = 1(-1-2) - 2(3-4) = -3 + 2 = -1$."
+      },
+      {
+        id: 3, chapter: 1,
+        q: "Cho $A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$ và $B=\\begin{pmatrix}2&1\\\\-1&3\\end{pmatrix}$. Phần tử ở dòng 2, cột 1 của tích $AB$ bằng:",
+        options: { A: "$2$", B: "$4$", C: "$6$", D: "$8$" },
+        answer: "A",
+        explanation: "Lấy dòng 2 của $A$ nhân vô hướng với cột 1 của $B$: $(AB)_{21} = 3\\cdot 2 + 4\\cdot(-1) = 6 - 4 = 2$."
+      },
+      {
+        id: 4, chapter: 1,
+        q: "Hạng của ma trận $A=\\begin{pmatrix}1&2&3\\\\2&4&6\\\\1&1&1\\end{pmatrix}$ là:",
+        options: { A: "$1$", B: "$2$", C: "$3$", D: "$0$" },
+        answer: "B",
+        explanation: "Biến đổi sơ cấp: $d_2 \\to d_2 - 2d_1 = (0,0,0)$; $d_3 \\to d_3 - d_1 = (0,-1,-2)$. Ma trận bậc thang còn 2 dòng khác 0 nên $r(A)=2$."
+      },
+      {
+        id: 5, chapter: 1,
+        q: "Cho $A=\\begin{pmatrix}2&1\\\\5&3\\end{pmatrix}$. Phần tử ở dòng 2, cột 1 của $A^{-1}$ bằng:",
+        options: { A: "$-5$", B: "$-1$", C: "$2$", D: "$3$" },
+        answer: "A",
+        explanation: "$\\det(A) = 2\\cdot 3 - 1\\cdot 5 = 1$. Áp dụng công thức nghịch đảo cấp 2: $A^{-1} = \\frac{1}{1}\\begin{pmatrix}3&-1\\\\-5&2\\end{pmatrix}$. Phần tử dòng 2, cột 1 là $-5$."
+      },
+      {
+        id: 6, chapter: 1,
+        q: "Cho $A=\\begin{pmatrix}1&2\\\\2&5\\end{pmatrix}$. Phần tử ở dòng 1, cột 2 của $A^{-1}$ bằng:",
+        options: { A: "$-2$", B: "$2$", C: "$-1$", D: "$1$" },
+        answer: "A",
+        explanation: "$\\det(A) = 1\\cdot 5 - 2\\cdot 2 = 1$. Suy ra $A^{-1} = \\begin{pmatrix}5&-2\\\\-2&1\\end{pmatrix}$. Phần tử dòng 1, cột 2 là $-2$."
+      },
+      {
+        id: 7, chapter: 1,
+        q: "Cho $A=\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$ và $B=\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$. Ma trận $2A-B$ bằng:",
+        options: {
+          A: "$\\begin{pmatrix}3&0\\\\-2&5\\end{pmatrix}$",
+          B: "$\\begin{pmatrix}4&2\\\\0&6\\end{pmatrix}$",
+          C: "$\\begin{pmatrix}1&0\\\\-2&2\\end{pmatrix}$",
+          D: "$\\begin{pmatrix}3&2\\\\-2&5\\end{pmatrix}$"
+        },
+        answer: "A",
+        explanation: "$2A = \\begin{pmatrix}4&2\\\\0&6\\end{pmatrix}$. Suy ra $2A-B = \\begin{pmatrix}4-1&2-2\\\\0-2&6-1\\end{pmatrix} = \\begin{pmatrix}3&0\\\\-2&5\\end{pmatrix}$."
+      },
+      {
+        id: 8, chapter: 1,
+        q: "Tính định thức của ma trận $A=\\begin{pmatrix}2&1&3\\\\0&3&2\\\\0&0&4\\end{pmatrix}$.",
+        options: { A: "$12$", B: "$20$", C: "$24$", D: "$30$" },
+        answer: "C",
+        explanation: "$A$ là ma trận tam giác trên nên định thức bằng tích các phần tử trên đường chéo chính: $\\det(A) = 2 \\times 3 \\times 4 = 24$."
+      },
+      {
+        id: 9, chapter: 1,
+        q: "Cho $A=\\begin{pmatrix}1&2\\\\3&1\\end{pmatrix}$ và $B=\\begin{pmatrix}2&3\\\\1&4\\end{pmatrix}$. Phần tử ở dòng 1, cột 2 của $AB$ bằng:",
+        options: { A: "$7$", B: "$9$", C: "$10$", D: "$11$" },
+        answer: "D",
+        explanation: "Nhân dòng 1 của $A$ với cột 2 của $B$: $(AB)_{12} = 1\\cdot 3 + 2\\cdot 4 = 3 + 8 = 11$."
+      },
+      {
+        id: 10, chapter: 1,
+        q: "Cho $A=\\begin{pmatrix}3&2\\\\1&1\\end{pmatrix}$. Phần tử ở dòng 1, cột 2 của $A^{-1}$ bằng:",
+        options: { A: "$2$", B: "$-2$", C: "$-1$", D: "$3$" },
+        answer: "B",
+        explanation: "$\\det(A) = 3\\cdot 1 - 2\\cdot 1 = 1$. Suy ra $A^{-1} = \\begin{pmatrix}1&-2\\\\-1&3\\end{pmatrix}$. Phần tử dòng 1, cột 2 là $-2$."
+      },
+      {
+        id: 11, chapter: 1,
+        q: "Hạng của ma trận $A=\\begin{pmatrix}1&2&3\\\\2&4&6\\\\0&1&1\\end{pmatrix}$ là:",
+        options: { A: "$1$", B: "$3$", C: "$2$", D: "$0$" },
+        answer: "C",
+        explanation: "Dòng 2 gấp 2 lần dòng 1 nên $d_2 \\to d_2 - 2d_1 = (0,0,0)$. Hai dòng còn lại $(1,2,3)$ và $(0,1,1)$ độc lập tuyến tính nên $r(A) = 2$."
+      },
+
+      // --- CHƯƠNG 2 (12 - 29) ---
+      {
+        id: 12, chapter: 2,
+        q: "Thị trường một hàng hóa có $Q_d = 100 - 2P$ và $Q_s = 20 + 3P$. Giá cân bằng là:",
+        options: { A: "$12$", B: "$16$", C: "$20$", D: "$24$" },
+        answer: "B",
+        explanation: "Cân bằng khi $Q_d = Q_s \\Leftrightarrow 100 - 2P = 20 + 3P \\Leftrightarrow 5P = 80 \\Leftrightarrow P^* = 16$."
+      },
+      {
+        id: 13, chapter: 2,
+        q: "Ba thị trường có hệ cân bằng $x+y+z=60$, $x-y=10$, $y-z=10$. Nghiệm cân bằng $(x,y,z)$ là:",
+        options: { A: "$(30, 20, 10)$", B: "$(35, 25, 0)$", C: "$(30, 20, 15)$", D: "$(25, 15, 20)$" },
+        answer: "A",
+        explanation: "Từ $x=y+10$ và $z=y-10$, thay vào PT1: $(y+10)+y+(y-10)=60 \\Leftrightarrow 3y=60 \\Leftrightarrow y=20$. Suy ra $x=30, z=10$."
+      },
+      {
+        id: 14, chapter: 2,
+        q: "Trong mô hình Leontief ba ngành, $A=\\begin{pmatrix}0,2&0,1&0\\\\0&0,2&0,1\\\\0,1&0&0,2\\end{pmatrix}$ và cầu cuối cùng $d=(70,70,70)^T$. Véc-tơ $x=(100,100,100)^T$ có thỏa mãn $x=Ax+d$ không?",
+        options: {
+          A: "Có",
+          B: "Không, vì $Ax+d=(90,90,90)^T$",
+          C: "Không, vì $Ax+d=(110,110,110)^T$",
+          D: "Không đủ dữ kiện"
+        },
+        answer: "A",
+        explanation: "Tính $Ax = \\begin{pmatrix}0,2(100)+0,1(100)\\\\0,2(100)+0,1(100)\\\\0,1(100)+0,2(100)\\end{pmatrix} = \\begin{pmatrix}30\\\\30\\\\30\\end{pmatrix}$. Khi đó $Ax+d = (30+70, 30+70, 30+70)^T = (100,100,100)^T = x$. Vậy thỏa mãn (Có)."
+      },
+      {
+        id: 15, chapter: 2,
+        q: "Một nền kinh tế đóng có $C=50+0,8Y$, $I=100$ và $G=50$. Điều kiện cân bằng $Y=C+I+G$ cho mức thu nhập cân bằng là:",
+        options: { A: "$500$", B: "$750$", C: "$1000$", D: "$1250$" },
+        answer: "C",
+        explanation: "$Y = 50 + 0,8Y + 100 + 50 \\Leftrightarrow 0,2Y = 200 \\Leftrightarrow Y^* = \\frac{200}{0,2} = 1000$."
+      },
+      {
+        id: 16, chapter: 2,
+        q: "Mô hình IS-LM được cho bởi $Y+20r=500$ và $Y-10r=200$. Nghiệm cân bằng $(Y,r)$ là:",
+        options: { A: "$(300, 10)$", B: "$(400, 5)$", C: "$(350, 7,5)$", D: "$(450, 2,5)$" },
+        answer: "A",
+        explanation: "Trừ hai phương trình: $(Y+20r)-(Y-10r) = 500-200 \\Leftrightarrow 30r = 300 \\Leftrightarrow r = 10$. Thay lại: $Y = 200 + 10(10) = 300$."
+      },
+      {
+        id: 17, chapter: 2,
+        q: "Thị trường có $Q_d = 120 - 4P$ và $Q_s = -20 + 3P$. Lượng cân bằng là:",
+        options: { A: "$20$", B: "$30$", C: "$40$", D: "$60$" },
+        answer: "C",
+        explanation: "$120 - 4P = -20 + 3P \\Leftrightarrow 7P = 140 \\Leftrightarrow P^* = 20$. Lượng cân bằng $Q^* = 120 - 4(20) = 40$."
+      },
+      {
+        id: 18, chapter: 2,
+        q: "Thị trường có $Q_d = 180 - 3P$ và $Q_s = 20 + 5P$. Cặp $(P^*, Q^*)$ là:",
+        options: { A: "$(20, 120)$", B: "$(20, 100)$", C: "$(25, 105)$", D: "$(15, 135)$" },
+        answer: "A",
+        explanation: "$180 - 3P = 20 + 5P \\Leftrightarrow 8P = 160 \\Leftrightarrow P^* = 20$. Thay vào: $Q^* = 180 - 3(20) = 120$."
+      },
+      {
+        id: 19, chapter: 2,
+        q: "Ba thị trường thỏa mãn $x+y+z=90$, $x-y=10$, $y-z=10$. Bộ giá trị $(x,y,z)$ bằng:",
+        options: { A: "$(30, 40, 20)$", B: "$(50, 30, 10)$", C: "$(40, 20, 30)$", D: "$(40, 30, 20)$" },
+        answer: "D",
+        explanation: "Từ $x=y+10$ và $z=y-10$, thay vào PT1: $3y = 90 \\Leftrightarrow y = 30$. Suy ra $x=40, z=20$."
+      },
+      {
+        id: 20, chapter: 2,
+        q: "Trong mô hình I-O ba ngành, $A=\\begin{pmatrix}0,1&0,1&0,1\\\\0,1&0,2&0,1\\\\0,1&0,1&0,2\\end{pmatrix}$ và $d=\\begin{pmatrix}60\\\\140\\\\50\\end{pmatrix}$. Tìm véc-tơ tổng sản lượng $x$ thỏa mãn $x=Ax+d$.",
+        options: {
+          A: "$\\begin{pmatrix}120\\\\180\\\\100\\end{pmatrix}$",
+          B: "$\\begin{pmatrix}100\\\\200\\\\100\\end{pmatrix}$",
+          C: "$\\begin{pmatrix}100\\\\220\\\\80\\end{pmatrix}$",
+          D: "$\\begin{pmatrix}80\\\\200\\\\120\\end{pmatrix}$"
+        },
+        answer: "B",
+        explanation: "$(I-A)x = d$. Thử $x=(100,200,100)^T$: $Ax = (0,1(400), 0,1(100)+0,2(200)+0,1(100), 0,1(100)+0,1(200)+0,2(100))^T = (40,60,50)^T$. Ta có $Ax+d = (100,200,100)^T = x$."
+      },
+      {
+        id: 21, chapter: 2,
+        q: "Trong mô hình I-O ba ngành, $A=\\begin{pmatrix}0,2&0,1&0,1\\\\0,1&0,1&0,2\\\\0,1&0,2&0,1\\end{pmatrix}$ và $d=\\begin{pmatrix}140\\\\50\\\\50\\end{pmatrix}$. Tìm véc-tơ tổng sản lượng $x$ thỏa mãn $x=Ax+d$.",
+        options: {
+          A: "$\\begin{pmatrix}220\\\\80\\\\100\\end{pmatrix}$",
+          B: "$\\begin{pmatrix}200\\\\120\\\\80\\end{pmatrix}$",
+          C: "$\\begin{pmatrix}180\\\\100\\\\120\\end{pmatrix}$",
+          D: "$\\begin{pmatrix}200\\\\100\\\\100\\end{pmatrix}$"
+        },
+        answer: "D",
+        explanation: "Kiểm tra $x=(200,100,100)^T$: $Ax = (40+10+10, 20+10+20, 20+20+10)^T = (60,50,50)^T$. Suy ra $Ax+d = (200,100,100)^T = x$."
+      },
+      {
+        id: 22, chapter: 2,
+        q: "Trong mô hình I-O ba ngành, $A=\\begin{pmatrix}0,1&0,2&0,1\\\\0,1&0,1&0,1\\\\0,2&0,1&0,1\\end{pmatrix}$ và $d=\\begin{pmatrix}50\\\\60\\\\150\\end{pmatrix}$. Tìm $x$ thỏa mãn $x=Ax+d$.",
+        options: {
+          A: "$\\begin{pmatrix}100\\\\100\\\\200\\end{pmatrix}$",
+          B: "$\\begin{pmatrix}120\\\\80\\\\200\\end{pmatrix}$",
+          C: "$\\begin{pmatrix}100\\\\120\\\\180\\end{pmatrix}$",
+          D: "$\\begin{pmatrix}80\\\\100\\\\220\\end{pmatrix}$"
+        },
+        answer: "A",
+        explanation: "Với $x=(100,100,200)^T$: $Ax = (10+20+20, 10+10+20, 20+10+20)^T = (50,40,50)^T$. Cộng $d$: $Ax+d = (100,100,200)^T = x$."
+      },
+      {
+        id: 23, chapter: 2,
+        q: "Trong mô hình I-O ba ngành, $A=\\begin{pmatrix}0,2&0,1&0,1\\\\0,1&0,2&0,1\\\\0,1&0,1&0,2\\end{pmatrix}$ và $d=\\begin{pmatrix}30\\\\120\\\\210\\end{pmatrix}$. Tìm $x$ thỏa mãn $x=Ax+d$.",
+        options: {
+          A: "$\\begin{pmatrix}120\\\\180\\\\300\\end{pmatrix}$",
+          B: "$\\begin{pmatrix}100\\\\220\\\\280\\end{pmatrix}$",
+          C: "$\\begin{pmatrix}100\\\\200\\\\300\\end{pmatrix}$",
+          D: "$\\begin{pmatrix}80\\\\200\\\\320\\end{pmatrix}$"
+        },
+        answer: "C",
+        explanation: "Với $x=(100,200,300)^T$: $Ax = (20+20+30, 10+40+30, 10+20+60)^T = (70,80,90)^T$. Cộng $d$: $Ax+d = (100,200,300)^T = x$."
+      },
+      {
+        id: 24, chapter: 2,
+        q: "Trong mô hình I-O ba ngành, $A=\\begin{pmatrix}0,1&0,1&0,2\\\\0,2&0,1&0,1\\\\0,1&0,2&0,1\\end{pmatrix}$ và $d=\\begin{pmatrix}220\\\\10\\\\130\\end{pmatrix}$. Tìm $x$ thỏa mãn $x=Ax+d$.",
+        options: {
+          A: "$\\begin{pmatrix}320\\\\80\\\\200\\end{pmatrix}$",
+          B: "$\\begin{pmatrix}300\\\\100\\\\200\\end{pmatrix}$",
+          C: "$\\begin{pmatrix}300\\\\120\\\\180\\end{pmatrix}$",
+          D: "$\\begin{pmatrix}280\\\\100\\\\220\\end{pmatrix}$"
+        },
+        answer: "B",
+        explanation: "Với $x=(300,100,200)^T$: $Ax = (30+10+40, 60+10+20, 30+20+20)^T = (80,90,70)^T$. Cộng $d$: $Ax+d = (300,100,200)^T = x$."
+      },
+      {
+        id: 25, chapter: 2,
+        q: "Trong mô hình I-O ba ngành, $A=\\begin{pmatrix}0,2&0,1&0,1\\\\0,1&0,1&0,2\\\\0,1&0,1&0,2\\end{pmatrix}$ và $d=\\begin{pmatrix}120\\\\230\\\\30\\end{pmatrix}$. Tìm $x$ thỏa mãn $x=Ax+d$.",
+        options: {
+          A: "$\\begin{pmatrix}220\\\\280\\\\100\\end{pmatrix}$",
+          B: "$\\begin{pmatrix}200\\\\320\\\\80\\end{pmatrix}$",
+          C: "$\\begin{pmatrix}180\\\\300\\\\120\\end{pmatrix}$",
+          D: "$\\begin{pmatrix}200\\\\300\\\\100\\end{pmatrix}$"
+        },
+        answer: "D",
+        explanation: "Với $x=(200,300,100)^T$: $Ax = (40+30+10, 20+30+20, 20+30+20)^T = (80,70,70)^T$. Cộng $d$: $Ax+d = (200,300,100)^T = x$."
+      },
+      {
+        id: 26, chapter: 2,
+        q: "Mô hình IS-LM cho bởi $Y+10r=500$ và $Y-20r=200$. Cặp $(Y,r)$ cân bằng là:",
+        options: { A: "$(300, 20)$", B: "$(400, 10)$", C: "$(500, 0)$", D: "$(350, 15)$" },
+        answer: "B",
+        explanation: "Lấy PT1 trừ PT2: $30r = 300 \\Leftrightarrow r = 10$. Thay vào: $Y = 500 - 10(10) = 400$."
+      },
+      {
+        id: 27, chapter: 2,
+        q: "Nền kinh tế đóng có $C=80+0,75Y$, $I=120$, $G=50$. Thu nhập cân bằng là:",
+        options: { A: "$800$", B: "$900$", C: "$950$", D: "$1000$" },
+        answer: "D",
+        explanation: "$Y = 80 + 0,75Y + 120 + 50 \\Leftrightarrow 0,25Y = 250 \\Leftrightarrow Y^* = 1000$."
+      },
+      {
+        id: 28, chapter: 2,
+        q: "Mô hình IS-LM cho bởi $Y+30r=900$ và $Y-10r=500$. Cặp $(Y,r)$ là:",
+        options: { A: "$(600, 10)$", B: "$(500, 10)$", C: "$(650, 5)$", D: "$(700, 20)$" },
+        answer: "A",
+        explanation: "Lấy PT1 trừ PT2: $40r = 400 \\Leftrightarrow r = 10$. Suy ra $Y = 500 + 10(10) = 600$."
+      },
+      {
+        id: 29, chapter: 2,
+        q: "Thị trường có $Q_d = 150 - 2P$, $Q_s = 30 + 4P$. Lượng cân bằng là:",
+        options: { A: "$90$", B: "$100$", C: "$110$", D: "$120$" },
+        answer: "C",
+        explanation: "$150 - 2P = 30 + 4P \\Leftrightarrow 6P = 120 \\Leftrightarrow P^* = 20$. Suy ra $Q^* = 150 - 2(20) = 110$."
+      },
+
+      // --- CHƯƠNG 3 (30 - 43) ---
+      {
+        id: 30, chapter: 3,
+        q: "Gửi 20 triệu đồng theo lãi đơn 6%/năm trong 3 năm. Tiền lãi nhận được là:",
+        options: { A: "$2,4$ triệu", B: "$3,0$ triệu", C: "$3,6$ triệu", D: "$4,2$ triệu" },
+        answer: "C",
+        explanation: "Lãi đơn $I = P \\cdot r \\cdot t = 20 \\times 0,06 \\times 3 = 3,6$ (triệu đồng)."
+      },
+      {
+        id: 31, chapter: 3,
+        q: "Gửi 10 triệu đồng với lãi kép 10%/năm trong 2 năm. Giá trị tương lai là:",
+        options: { A: "$11$ triệu", B: "$12$ triệu", C: "$12,1$ triệu", D: "$12,21$ triệu" },
+        answer: "C",
+        explanation: "$FV = PV(1+r)^n = 10(1+0,1)^2 = 10 \\times 1,21 = 12,1$ (triệu đồng)."
+      },
+      {
+        id: 32, chapter: 3,
+        q: "Một khoản 121 triệu đồng nhận sau 2 năm. Với lãi suất chiết khấu 10%/năm, giá trị hiện tại là:",
+        options: { A: "$90$ triệu", B: "$100$ triệu", C: "$110$ triệu", D: "$121$ triệu" },
+        answer: "B",
+        explanation: "$PV = \\frac{FV}{(1+r)^n} = \\frac{121}{(1+0,1)^2} = \\frac{121}{1,21} = 100$ (triệu đồng)."
+      },
+      {
+        id: 33, chapter: 3,
+        q: "Dự án cần vốn đầu tư ban đầu 100 triệu đồng và tạo ra 60 triệu cuối năm 1, 60 triệu cuối năm 2. Với suất chiết khấu 10%, NPV xấp xỉ bằng:",
+        options: { A: "$-4,13$ triệu", B: "$0$", C: "$4,13$ triệu", D: "$9,09$ triệu" },
+        answer: "C",
+        explanation: "$NPV = -100 + \\frac{60}{1,1} + \\frac{60}{1,1^2} \\approx -100 + 54,55 + 49,59 = 4,13$ (triệu đồng)."
+      },
+      {
+        id: 34, chapter: 3,
+        q: "Một niên kim thông thường trả 10 triệu đồng cuối mỗi năm trong 3 năm, lãi suất 10%/năm. Giá trị hiện tại xấp xỉ là:",
+        options: { A: "$24,87$ triệu", B: "$27,36$ triệu", C: "$30,00$ triệu", D: "$33,10$ triệu" },
+        answer: "A",
+        explanation: "$PV = A \\cdot \\frac{1-(1+r)^{-n}}{r} = 10 \\cdot \\frac{1-1,1^{-3}}{0,1} \\approx 24,87$ (triệu đồng)."
+      },
+      {
+        id: 35, chapter: 3,
+        q: "Một món hàng giá 110 triệu đồng, trả ngay 20 triệu, phần còn lại trả đều cuối mỗi tháng trong 12 tháng. Lãi suất 1%/tháng. Khoản trả mỗi tháng xấp xỉ là:",
+        options: { A: "$7,50$ triệu", B: "$8,00$ triệu", C: "$8,47$ triệu", D: "$9,17$ triệu" },
+        answer: "B",
+        explanation: "Dư nợ gốc $PV = 110 - 20 = 90$ triệu. $A = \\frac{PV \\cdot r}{1-(1+r)^{-n}} = \\frac{90 \\times 0,01}{1-1,01^{-12}} \\approx 8,00$ (triệu đồng)."
+      },
+      {
+        id: 36, chapter: 3,
+        q: "Gửi 50 triệu đồng với lãi kép 8%/năm trong 2 năm. Giá trị tương lai là:",
+        options: { A: "$54,00$ triệu", B: "$58,32$ triệu", C: "$58,00$ triệu", D: "$62,00$ triệu" },
+        answer: "B",
+        explanation: "$FV = 50(1+0,08)^2 = 50 \\times 1,1664 = 58,32$ (triệu đồng)."
+      },
+      {
+        id: 37, chapter: 3,
+        q: "Nhận 133,1 triệu đồng vào cuối năm thứ 3. Với lãi suất chiết khấu 10%/năm, giá trị hiện tại là:",
+        options: { A: "$110$ triệu", B: "$121$ triệu", C: "$90$ triệu", D: "$100$ triệu" },
+        answer: "D",
+        explanation: "$PV = \\frac{133,1}{1,1^3} = \\frac{133,1}{1,331} = 100$ (triệu đồng)."
+      },
+      {
+        id: 38, chapter: 3,
+        q: "Hai dự án có cùng vốn đầu tư 100 triệu đồng. Dự án A thu 70 và 60 triệu vào cuối năm 1 và 2; B thu 60 và 70 triệu. Suất chiết khấu 10%/năm. Theo NPV, chọn:",
+        options: { A: "Dự án A", B: "Dự án B", C: "Hai dự án bằng nhau", D: "Không dự án nào có NPV dương" },
+        answer: "A",
+        explanation: "$NPV_A = -100 + \\frac{70}{1,1} + \\frac{60}{1,21} \\approx 13,22$; $NPV_B = -100 + \\frac{60}{1,1} + \\frac{70}{1,21} \\approx 12,40$. Do $NPV_A > NPV_B > 0$ (tiền về sớm hơn có giá trị hiện tại cao hơn) nên chọn Dự án A."
+      },
+      {
+        id: 39, chapter: 3,
+        q: "Hai dự án cùng đầu tư 200 triệu: A thu 110 và 121 triệu cuối hai năm; B thu 121 và 121 triệu cuối hai năm. Lãi suất chiết khấu 10%/năm. Theo NPV, chọn:",
+        options: { A: "Dự án A", B: "Hai dự án bằng nhau", C: "Dự án B", D: "Cả hai có NPV âm" },
+        answer: "C",
+        explanation: "$NPV_A = -200 + \\frac{110}{1,1} + \\frac{121}{1,21} = -200 + 100 + 100 = 0$; $NPV_B = -200 + \\frac{121}{1,1} + \\frac{121}{1,21} = 10 > 0$. Chọn Dự án B."
+      },
+      {
+        id: 40, chapter: 3,
+        q: "Niên kim thông thường trả 20 triệu đồng cuối mỗi năm trong 2 năm, lãi suất 10%/năm. Giá trị hiện tại xấp xỉ:",
+        options: { A: "$32,00$ triệu", B: "$34,71$ triệu", C: "$36,00$ triệu", D: "$42,00$ triệu" },
+        answer: "B",
+        explanation: "$PV = \\frac{20}{1,1} + \\frac{20}{1,1^2} \\approx 18,18 + 16,53 = 34,71$ (triệu đồng)."
+      },
+      {
+        id: 41, chapter: 3,
+        q: "Vay 100 triệu đồng, trả đều vào cuối mỗi tháng trong 12 tháng, lãi suất 1%/tháng. Khoản trả mỗi tháng xấp xỉ:",
+        options: { A: "$8,33$ triệu", B: "$8,50$ triệu", C: "$9,17$ triệu", D: "$8,88$ triệu" },
+        answer: "D",
+        explanation: "$A = \\frac{100 \\times 0,01}{1 - 1,01^{-12}} \\approx \\frac{1}{0,11255} \\approx 8,88$ (triệu đồng)."
+      },
+      {
+        id: 42, chapter: 3,
+        q: "Mua trả góp với dư nợ ban đầu 60 triệu đồng, trả đều cuối mỗi tháng trong 6 tháng, lãi suất 2%/tháng. Khoản trả hằng tháng xấp xỉ:",
+        options: { A: "$10,71$ triệu", B: "$10,00$ triệu", C: "$11,50$ triệu", D: "$12,00$ triệu" },
+        answer: "A",
+        explanation: "$A = \\frac{60 \\times 0,02}{1 - 1,02^{-6}} \\approx \\frac{1,2}{0,11203} \\approx 10,71$ (triệu đồng)."
+      },
+      {
+        id: 43, chapter: 3,
+        q: "Gửi 80 triệu đồng theo lãi đơn 5%/năm trong 3 năm. Tiền lãi là:",
+        options: { A: "$10$ triệu", B: "$11$ triệu", C: "$12$ triệu", D: "$13$ triệu" },
+        answer: "C",
+        explanation: "$I = P \\cdot r \\cdot t = 80 \\times 0,05 \\times 3 = 12$ (triệu đồng)."
+      },
+
+      // --- CHƯƠNG 4 (44 - 60) ---
+      {
+        id: 44, chapter: 4,
+        q: "Tổng chi phí $C(Q)=100+5Q+0,2Q^2$. Chi phí cận biên $MC(Q)$ là:",
+        options: { A: "$5+0,2Q$", B: "$5+0,4Q$", C: "$100+0,4Q$", D: "$5Q+0,4Q^2$" },
+        answer: "B",
+        explanation: "$MC(Q) = C'(Q) = 5 + 0,4Q$."
+      },
+      {
+        id: 45, chapter: 4,
+        q: "Hàm cầu $Q=100P^{-2}$. Hệ số co giãn điểm của cầu theo giá là:",
+        options: { A: "$-2$", B: "$-1$", C: "$1$", D: "$2$" },
+        answer: "A",
+        explanation: "$\\varepsilon = Q'(P) \\cdot \\frac{P}{Q} = (-200P^{-3}) \\cdot \\frac{P}{100P^{-2}} = -2$. (Với hàm lũy thừa $Q=aP^b$, hệ số co giãn luôn bằng số mũ $b=-2$)."
+      },
+      {
+        id: 46, chapter: 4,
+        q: "Doanh nghiệp cạnh tranh hoàn hảo có giá $P=30$ và chi phí $C(Q)=100+10Q+Q^2$. Sản lượng tối đa hóa lợi nhuận là:",
+        options: { A: "$5$", B: "$10$", C: "$15$", D: "$20$" },
+        answer: "B",
+        explanation: "Điều kiện tối đa hóa lợi nhuận CTHH: $MC = P \\Leftrightarrow 10 + 2Q = 30 \\Leftrightarrow Q = 10$. (Kiểm tra $\\pi'' = -2 < 0$)."
+      },
+      {
+        id: 47, chapter: 4,
+        q: "Doanh nghiệp độc quyền có hàm cầu thuận $Q=100-2P$ và chi phí $C(Q)=20Q+100$. Sản lượng tối đa hóa lợi nhuận là:",
+        options: { A: "$20$", B: "$30$", C: "$40$", D: "$50$" },
+        answer: "B",
+        explanation: "Từ $Q=100-2P \\Rightarrow P = 50 - 0,5Q$. Doanh thu $TR = 50Q - 0,5Q^2 \\Rightarrow MR = 50 - Q$. Chi phí cận biên $MC = 20$. Đặt $MR = MC \\Leftrightarrow 50 - Q = 20 \\Leftrightarrow Q = 30$."
+      },
+      {
+        id: 48, chapter: 4,
+        q: "Lợi nhuận theo lao động $L$ là $\\pi(L)=100L-2L^2-500$. Lượng lao động tối đa hóa lợi nhuận là:",
+        options: { A: "$20$", B: "$25$", C: "$30$", D: "$40$" },
+        answer: "B",
+        explanation: "$\\pi'(L) = 100 - 4L = 0 \\Leftrightarrow L = 25$. Vì $\\pi''(L) = -4 < 0$ nên $L=25$ đạt cực đại."
+      },
+      {
+        id: 49, chapter: 4,
+        q: "Hàm lợi ích $U(x)=20x-x^2$. Phát biểu nào đúng về lợi ích cận biên $MU(x)$?",
+        options: {
+          A: "$MU=20-2x$ và giảm khi $x$ tăng",
+          B: "$MU=20-x$ và tăng khi $x$ tăng",
+          C: "$MU=20x-2x$ và không đổi",
+          D: "$MU=2x-20$ và giảm khi $x$ tăng"
+        },
+        answer: "A",
+        explanation: "$MU(x) = U'(x) = 20 - 2x$. Vì $MU'(x) = -2 < 0$ nên $MU(x)$ giảm khi $x$ tăng (quy luật lợi ích cận biên giảm dần)."
+      },
+      {
+        id: 50, chapter: 4,
+        q: "Nếu doanh thu $R(Q)$ đo bằng triệu đồng và $Q$ bằng nghìn sản phẩm, $R'(50)=3$ có thể hiểu gần đúng là:",
+        options: {
+          A: "Tại $Q=50$, tăng thêm 1 nghìn sản phẩm làm doanh thu tăng khoảng 3 triệu đồng",
+          B: "Doanh thu tại $Q=50$ là 3 triệu đồng",
+          C: "Tại $Q=50$, giá bán bằng 3 triệu đồng/sản phẩm",
+          D: "Doanh thu tăng đúng 3% khi $Q$ tăng 1%"
+        },
+        answer: "A",
+        explanation: "Theo ý nghĩa kinh tế của đạo hàm (giá trị cận biên), $R'(Q_0)$ cho biết lượng thay đổi xấp xỉ của tổng doanh thu khi sản lượng tăng thêm 1 đơn vị từ mức $Q_0$."
+      },
+      {
+        id: 51, chapter: 4,
+        q: "Hàm cầu $Q=200-5P$. Tại $P=20$, hệ số co giãn điểm của cầu theo giá bằng:",
+        options: { A: "$-0,5$", B: "$-1$", C: "$-2$", D: "$2$" },
+        answer: "B",
+        explanation: "Tại $P=20 \\Rightarrow Q = 200 - 5(20) = 100$. $Q'(P) = -5$. Vậy $\\varepsilon = (-5) \\cdot \\frac{20}{100} = -1$."
+      },
+      {
+        id: 52, chapter: 4,
+        q: "Doanh nghiệp độc quyền có hàm cầu thuận $Q=120-3P$ và chi phí $C(Q)=10Q+100$. Giá bán tối đa hóa lợi nhuận là:",
+        options: { A: "$20$", B: "$25$", C: "$30$", D: "$35$" },
+        answer: "B",
+        explanation: "$P = 40 - \\frac{Q}{3} \\Rightarrow TR = 40Q - \\frac{Q^2}{3} \\Rightarrow MR = 40 - \\frac{2Q}{3}$. Cho $MR = MC = 10 \\Leftrightarrow \\frac{2Q}{3} = 30 \\Leftrightarrow Q^* = 45$. Giá bán $P^* = 40 - \\frac{45}{3} = 25$."
+      },
+      {
+        id: 53, chapter: 4,
+        q: "Cho $C(Q)=100+4Q+\\frac{1}{2}Q^2$. Hàm chi phí cận biên là:",
+        options: { A: "$4+\\frac{1}{2}Q$", B: "$4+Q$", C: "$100+Q$", D: "$4Q+Q^2$" },
+        answer: "B",
+        explanation: "$MC(Q) = C'(Q) = 4 + Q$."
+      },
+      {
+        id: 54, chapter: 4,
+        q: "Cho hàm cầu $Q=200-4P$. Tại $P=25$, hệ số co giãn điểm của cầu theo giá bằng:",
+        options: { A: "$-1$", B: "$-2$", C: "$1$", D: "$-0,5$" },
+        answer: "A",
+        explanation: "Tại $P=25 \\Rightarrow Q = 200 - 4(25) = 100$. $Q'(P) = -4$. Suy ra $\\varepsilon = (-4) \\cdot \\frac{25}{100} = -1$."
+      },
+      {
+        id: 55, chapter: 4,
+        q: "Doanh nghiệp độc quyền có cầu thuận $Q=120-2P$ và chi phí $C(Q)=10Q+80$. Sản lượng tối đa hóa lợi nhuận là:",
+        options: { A: "$40$", B: "$45$", C: "$60$", D: "$50$" },
+        answer: "D",
+        explanation: "$P = 60 - 0,5Q \\Rightarrow MR = 60 - Q$. Cho $MR = MC = 10 \\Leftrightarrow 60 - Q = 10 \\Leftrightarrow Q^* = 50$."
+      },
+      {
+        id: 56, chapter: 4,
+        q: "Lợi nhuận theo lao động $\\pi(L)=80L-L^2-200$. Lượng lao động tối đa hóa lợi nhuận là:",
+        options: { A: "$20$", B: "$30$", C: "$40$", D: "$80$" },
+        answer: "C",
+        explanation: "$\\pi'(L) = 80 - 2L = 0 \\Leftrightarrow L = 40$ (với $\\pi'' = -2 < 0$)."
+      },
+      {
+        id: 57, chapter: 4,
+        q: "Cho hàm lợi ích $U(x)=30x-x^2$. Khi lượng tiêu dùng $x$ tăng, lợi ích cận biên:",
+        options: {
+          A: "Tăng với tốc độ không đổi",
+          B: "Giảm với tốc độ không đổi",
+          C: "Không đổi",
+          D: "Luôn bằng 30"
+        },
+        answer: "B",
+        explanation: "$MU(x) = 30 - 2x$, có đạo hàm $MU'(x) = -2 < 0$ (hằng số âm), nên giảm với tốc độ không đổi."
+      },
+      {
+        id: 58, chapter: 4,
+        q: "Doanh nghiệp cạnh tranh hoàn hảo có giá $P=45$, chi phí $C(Q)=100+5Q+Q^2$. Sản lượng tối đa hóa lợi nhuận là:",
+        options: { A: "$20$", B: "$15$", C: "$25$", D: "$40$" },
+        answer: "A",
+        explanation: "$MC = P \\Leftrightarrow 5 + 2Q = 45 \\Leftrightarrow 2Q = 40 \\Leftrightarrow Q = 20$."
+      },
+      {
+        id: 59, chapter: 4,
+        q: "Bài tổng hợp về quyết định đầu tư: dự án A đầu tư 90 triệu, thu 121 triệu sau 2 năm; dự án B đầu tư 90 triệu, thu 115 triệu sau 2 năm. Suất chiết khấu 10%/năm. Theo NPV, nên chọn:",
+        options: { A: "Dự án A", B: "Dự án B", C: "Hai dự án ngang nhau", D: "Không dự án nào có NPV dương" },
+        answer: "A",
+        explanation: "$NPV_A = -90 + \\frac{121}{1,1^2} = -90 + 100 = 10$; $NPV_B = -90 + \\frac{115}{1,21} \\approx 5,04$. Chọn Dự án A vì $NPV_A > NPV_B > 0$."
+      },
+      {
+        id: 60, chapter: 4,
+        q: "Bài tổng hợp về trả góp: mua hàng giá 66 triệu đồng, trả trước 22 triệu; số còn lại trả đều cuối mỗi tháng trong 12 tháng, lãi suất 1%/tháng. Khoản trả hằng tháng xấp xỉ:",
+        options: { A: "$3,67$ triệu", B: "$4,44$ triệu", C: "$3,91$ triệu", D: "$4,00$ triệu" },
+        answer: "C",
+        explanation: "Dư nợ gốc $PV = 66 - 22 = 44$ triệu. $A = \\frac{44 \\times 0,01}{1 - 1,01^{-12}} \\approx \\frac{0,44}{0,11255} \\approx 3,91$ (triệu đồng)."
+      },
+
+      // --- CHƯƠNG 5 (61 - 76) ---
+      {
+        id: 61, chapter: 5,
+        q: "Một nguyên hàm của $f(x)=3x^2-4x+2$ là:",
+        options: {
+          A: "$x^3-2x^2+2x+C$",
+          B: "$x^3-4x^2+2x+C$",
+          C: "$3x^3-2x^2+2+C$",
+          D: "$x^3-2x+2+C$"
+        },
+        answer: "A",
+        explanation: "$\\int (3x^2-4x+2)dx = 3\\frac{x^3}{3} - 4\\frac{x^2}{2} + 2x + C = x^3 - 2x^2 + 2x + C$."
+      },
+      {
+        id: 62, chapter: 5,
+        q: "Chi phí cận biên $MC(Q)=4Q+10$ và chi phí cố định là $100$. Hàm tổng chi phí $C(Q)$ là:",
+        options: {
+          A: "$2Q^2+10Q+100$",
+          B: "$4Q^2+10Q+100$",
+          C: "$2Q^2+100$",
+          D: "$4Q+110$"
+        },
+        answer: "A",
+        explanation: "$C(Q) = \\int (4Q+10)dQ = 2Q^2 + 10Q + C_0$. Vì chi phí cố định $C(0)=100 \\Rightarrow C_0=100$. Vậy $C(Q)=2Q^2+10Q+100$."
+      },
+      {
+        id: 63, chapter: 5,
+        q: "Tốc độ đầu tư ròng $I(t)=20t+50$ (tỷ đồng/năm). Nếu $K(0)=100$, lượng vốn $K(3)$ bằng:",
+        options: { A: "$250$", B: "$300$", C: "$340$", D: "$400$" },
+        answer: "C",
+        explanation: "$K(3) = K(0) + \\int_0^3 (20t+50)dt = 100 + [10t^2 + 50t]_0^3 = 100 + (90 + 150) = 340$."
+      },
+      {
+        id: 64, chapter: 5,
+        q: "Hàm cầu ngược $P=100-Q$, giá cân bằng $P^*=40$ và lượng cân bằng $Q^*=60$. Thặng dư tiêu dùng là:",
+        options: { A: "$1200$", B: "$1800$", C: "$2400$", D: "$3600$" },
+        answer: "B",
+        explanation: "$CS = \\int_0^{60} (100-Q)dQ - P^*Q^* = [100Q - \\frac{Q^2}{2}]_0^{60} - 40\\cdot 60 = (6000-1800) - 2400 = 1800$."
+      },
+      {
+        id: 65, chapter: 5,
+        q: "Hàm cung ngược $P=10+0,5Q$, giá cân bằng $P^*=40$ và lượng cân bằng $Q^*=60$. Thặng dư sản xuất là:",
+        options: { A: "$600$", B: "$900$", C: "$1200$", D: "$1800$" },
+        answer: "B",
+        explanation: "$PS = P^*Q^* - \\int_0^{60} (10+0,5Q)dQ = 2400 - [10Q + 0,25Q^2]_0^{60} = 2400 - (600+900) = 900$."
+      },
+      {
+        id: 66, chapter: 5,
+        q: "Doanh thu cận biên $MR(Q)=50-2Q$ và $R(0)=0$. Tổng doanh thu $R(Q)$ là:",
+        options: { A: "$50Q-Q^2$", B: "$50Q-2Q^2$", C: "$25Q^2-Q^3$", D: "$50-Q^2$" },
+        answer: "A",
+        explanation: "$R(Q) = \\int (50-2Q)dQ = 50Q - Q^2 + C$. Do $R(0)=0 \\Rightarrow C=0$."
+      },
+      {
+        id: 67, chapter: 5,
+        q: "Chi phí cận biên $MC(Q)=6Q+8$, chi phí cố định bằng $50$. Hàm tổng chi phí là:",
+        options: { A: "$6Q^2+8Q+50$", B: "$3Q^2+8Q$", C: "$3Q^2+50$", D: "$3Q^2+8Q+50$" },
+        answer: "D",
+        explanation: "$C(Q) = \\int (6Q+8)dQ = 3Q^2 + 8Q + C_0$. Với $C(0)=50 \\Rightarrow C(Q)=3Q^2+8Q+50$."
+      },
+      {
+        id: 68, chapter: 5,
+        q: "Tốc độ đầu tư ròng $I(t)=12t+30$ (tỷ đồng/năm), $K(0)=80$. Lượng vốn $K(5)$ bằng:",
+        options: { A: "$350$", B: "$380$", C: "$400$", D: "$450$" },
+        answer: "B",
+        explanation: "$K(5) = 80 + \\int_0^5 (12t+30)dt = 80 + [6t^2+30t]_0^5 = 80 + (150+150) = 380$."
+      },
+      {
+        id: 69, chapter: 5,
+        q: "Tốc độ đầu tư ròng $I(t)=40-2t$, $K(0)=200$. Lượng vốn $K(10)$ bằng:",
+        options: { A: "$500$", B: "$400$", C: "$600$", D: "$300$" },
+        answer: "A",
+        explanation: "$K(10) = 200 + \\int_0^{10} (40-2t)dt = 200 + [40t-t^2]_0^{10} = 200 + (400-100) = 500$."
+      },
+      {
+        id: 70, chapter: 5,
+        q: "Tốc độ đầu tư ròng $I(t)=3t^2+4$ và $K(1)=50$. Lượng vốn $K(3)$ bằng:",
+        options: { A: "$78$", B: "$80$", C: "$82$", D: "$84$" },
+        answer: "D",
+        explanation: "$K(3) = K(1) + \\int_1^3 (3t^2+4)dt = 50 + [t^3+4t]_1^3 = 50 + (27+12) - (1+4) = 50 + 34 = 84$."
+      },
+      {
+        id: 71, chapter: 5,
+        q: "Thị trường có $P_d=100-Q$ và $P_s=20+Q$. Hãy tự tính $P^*, Q^*$ rồi xác định thặng dư tiêu dùng:",
+        options: { A: "$400$", B: "$600$", C: "$800$", D: "$1000$" },
+        answer: "C",
+        explanation: "$100-Q = 20+Q \\Rightarrow Q^*=40, P^*=60$. $CS = \\frac{1}{2}(100-60)\\cdot 40 = 800$."
+      },
+      {
+        id: 72, chapter: 5,
+        q: "Thị trường có $P_d=100-Q$ và $P_s=20+Q$. Hãy tự tính $P^*, Q^*$ rồi xác định thặng dư sản xuất:",
+        options: { A: "$800$", B: "$400$", C: "$600$", D: "$1200$" },
+        answer: "A",
+        explanation: "$Q^*=40, P^*=60$. $PS = \\frac{1}{2}(60-20)\\cdot 40 = 800$."
+      },
+      {
+        id: 73, chapter: 5,
+        q: "Thị trường có $P_d=120-2Q$ và $P_s=20+3Q$. Tự xác định cân bằng rồi tính thặng dư tiêu dùng:",
+        options: { A: "$200$", B: "$400$", C: "$500$", D: "$600$" },
+        answer: "B",
+        explanation: "$120-2Q = 20+3Q \\Rightarrow 5Q=100 \\Rightarrow Q^*=20, P^*=80$. $CS = \\frac{1}{2}(120-80)\\cdot 20 = 400$."
+      },
+      {
+        id: 74, chapter: 5,
+        q: "Thị trường có $P_d=120-2Q$ và $P_s=20+3Q$. Tự xác định cân bằng rồi tính thặng dư sản xuất:",
+        options: { A: "$400$", B: "$500$", C: "$800$", D: "$600$" },
+        answer: "D",
+        explanation: "$Q^*=20, P^*=80$. $PS = \\frac{1}{2}(80-20)\\cdot 20 = 600$."
+      },
+      {
+        id: 75, chapter: 5,
+        q: "Thị trường có $P_d=90-Q$ và $P_s=10+Q$. Tự xác định giá và lượng cân bằng rồi tính thặng dư tiêu dùng:",
+        options: { A: "$400$", B: "$600$", C: "$800$", D: "$1000$" },
+        answer: "C",
+        explanation: "$90-Q = 10+Q \\Rightarrow Q^*=40, P^*=50$. $CS = \\frac{1}{2}(90-50)\\cdot 40 = 800$."
+      },
+      {
+        id: 76, chapter: 5,
+        q: "Thị trường có $P_d=90-Q$ và $P_s=10+Q$. Tự xác định giá và lượng cân bằng rồi tính thặng dư sản xuất:",
+        options: { A: "$800$", B: "$400$", C: "$600$", D: "$1000$" },
+        answer: "A",
+        explanation: "$Q^*=40, P^*=50$. $PS = \\frac{1}{2}(50-10)\\cdot 40 = 800$."
+      },
+
+      // --- CHƯƠNG 6 (77 - 86) ---
+      {
+        id: 77, chapter: 6,
+        q: "Cho $f(x,y)=x^2y+3xy^2$. Đạo hàm riêng $\\frac{\\partial f}{\\partial x}$ là:",
+        options: { A: "$2xy+3y^2$", B: "$x^2+6xy$", C: "$2x+3y$", D: "$2xy+6xy$" },
+        answer: "A",
+        explanation: "Xem $y$ là hằng số, lấy đạo hàm theo $x$: $f_x = 2xy + 3y^2$."
+      },
+      {
+        id: 78, chapter: 6,
+        q: "Cho $f(x,y)=x^3y^2+2xy$. Đạo hàm hỗn hợp $\\frac{\\partial^2 f}{\\partial x\\partial y}$ là:",
+        options: { A: "$6x^2y+2$", B: "$3x^2y^2+2y$", C: "$6xy^2+2$", D: "$3x^2+2$" },
+        answer: "A",
+        explanation: "$f_x = 3x^2y^2 + 2y \\Rightarrow f_{xy} = (f_x)_y = 6x^2y + 2$."
+      },
+      {
+        id: 79, chapter: 6,
+        q: "Cho $f(x,y)=x^2+y^2-4x-6y$. Điểm dừng của $f$ là:",
+        options: { A: "$(1, 2)$", B: "$(2, 3)$", C: "$(3, 2)$", D: "$(4, 6)$" },
+        answer: "B",
+        explanation: "Giải hệ $\\begin{cases}f_x = 2x-4=0\\\\f_y = 2y-6=0\\end{cases} \\Leftrightarrow (x,y) = (2,3)$."
+      },
+      {
+        id: 80, chapter: 6,
+        q: "Với $f(x,y)=x^2+y^2-4x-6y$, giá trị của $f$ tại điểm dừng là:",
+        options: { A: "$-13$", B: "$-10$", C: "$0$", D: "$13$" },
+        answer: "A",
+        explanation: "Điểm dừng $(2,3)$. Thay vào hàm: $f(2,3) = 2^2 + 3^2 - 4(2) - 6(3) = 4 + 9 - 8 - 18 = -13$."
+      },
+      {
+        id: 81, chapter: 6,
+        q: "Doanh nghiệp độc quyền có lợi nhuận $\\pi(x,y)=40x+30y-x^2-y^2-xy-100$. Hệ điều kiện bậc nhất để tìm điểm dừng là:",
+        options: {
+          A: "$\\begin{cases}40-2x-y=0\\\\30-x-2y=0\\end{cases}$",
+          B: "$\\begin{cases}40-x-y=0\\\\30-x-y=0\\end{cases}$",
+          C: "$\\begin{cases}40-2x-2y=0\\\\30-2x-2y=0\\end{cases}$",
+          D: "$\\begin{cases}40+2x+y=0\\\\30+x+2y=0\\end{cases}$"
+        },
+        answer: "A",
+        explanation: "Lấy đạo hàm riêng cấp 1 cho bằng 0: $\\pi_x = 40 - 2x - y = 0$ và $\\pi_y = 30 - x - 2y = 0$."
+      },
+      {
+        id: 82, chapter: 6,
+        q: "Doanh nghiệp cạnh tranh có giá hai sản phẩm lần lượt $p_1=20, p_2=30$ và chi phí $C(x,y)=x^2+y^2+2xy+100$. Lợi nhuận là:",
+        options: {
+          A: "$20x+30y-x^2-y^2-2xy-100$",
+          B: "$20x+30y+x^2+y^2+2xy-100$",
+          C: "$20x+30y-x^2-y^2+2xy-100$",
+          D: "$20x+30y-x^2-y^2-2xy+100$"
+        },
+        answer: "A",
+        explanation: "$\\pi(x,y) = TR - C = (20x+30y) - (x^2+y^2+2xy+100) = 20x+30y-x^2-y^2-2xy-100$."
+      },
+      {
+        id: 83, chapter: 6,
+        q: "Cho $f(x,y)=e^{xy}$. Đạo hàm riêng $\\frac{\\partial f}{\\partial y}$ bằng:",
+        options: { A: "$xe^{xy}$", B: "$ye^{xy}$", C: "$xye^{xy}$", D: "$e^x$" },
+        answer: "A",
+        explanation: "Xem $x$ là hằng số: $(e^{xy})'_y = (xy)'_y \\cdot e^{xy} = xe^{xy}$."
+      },
+      {
+        id: 84, chapter: 6,
+        q: "Cho $f(x,y)=x^2y+xy^2$. Đạo hàm riêng $\\frac{\\partial f}{\\partial x}$ là:",
+        options: { A: "$2xy+2xy$", B: "$2xy+y^2$", C: "$x^2+2xy$", D: "$2x+y^2$" },
+        answer: "B",
+        explanation: "Xem $y$ là hằng số, đạo hàm theo $x$: $f_x = 2xy + y^2$."
+      },
+      {
+        id: 85, chapter: 6,
+        q: "Cho $f(x,y)=-x^2-y^2+8x+6y$. Điểm dừng của hàm là:",
+        options: { A: "$(3,4)$", B: "$(8,6)$", C: "$(2,3)$", D: "$(4,3)$" },
+        answer: "D",
+        explanation: "$\\begin{cases}f_x = -2x+8=0\\\\f_y = -2y+6=0\\end{cases} \\Leftrightarrow x=4, y=3$."
+      },
+      {
+        id: 86, chapter: 6,
+        q: "Doanh nghiệp độc quyền có lợi nhuận $\\pi(x,y)=40x+30y-x^2-y^2-100$. Cặp $(x,y)$ tối đa hóa lợi nhuận là:",
+        options: { A: "$(10,15)$", B: "$(20,30)$", C: "$(20,15)$", D: "$(40,30)$" },
+        answer: "C",
+        explanation: "$\\begin{cases}\\pi_x = 40-2x=0\\\\\\pi_y = 30-2y=0\\end{cases} \\Leftrightarrow x=20, y=15$. Ma trận Hessian xác định âm ($\\pi_{xx}=-2<0, \\det H = 4>0$) nên đạt cực đại."
+      },
+
+      // --- CHƯƠNG 7 (87 - 92) ---
+      {
+        id: 87, chapter: 7,
+        q: "Nghiệm tổng quát của phương trình $y' + \\frac{1}{x}y = x$, với $x>0$, là:",
+        options: {
+          A: "$y=\\frac{x^2}{3}+\\frac{C}{x}$",
+          B: "$y=\\frac{x^2}{2}+Cx$",
+          C: "$y=x+\\frac{C}{x}$",
+          D: "$y=x^2+C$"
+        },
+        answer: "A",
+        explanation: "Nhân tử tích phân $\\mu(x) = e^{\\int \\frac{1}{x}dx} = x$. Phương trình trở thành $(xy)' = x^2 \\Rightarrow xy = \\frac{x^3}{3} + C \\Rightarrow y = \\frac{x^2}{3} + \\frac{C}{x}$."
+      },
+      {
+        id: 88, chapter: 7,
+        q: "Nghiệm tổng quát của phương trình $y' + \\frac{2}{x}y = x^2$, với $x>0$, là:",
+        options: {
+          A: "$y=\\frac{x^3}{5}+\\frac{C}{x^2}$",
+          B: "$y=\\frac{x^3}{3}+\\frac{C}{x^2}$",
+          C: "$y=\\frac{x^2}{4}+\\frac{C}{x}$",
+          D: "$y=\\frac{x^3}{5}+Cx^2$"
+        },
+        answer: "A",
+        explanation: "Nhân tử tích phân $\\mu(x) = e^{\\int \\frac{2}{x}dx} = x^2$. Suy ra $(x^2y)' = x^4 \\Rightarrow x^2y = \\frac{x^5}{5} + C \\Rightarrow y = \\frac{x^3}{5} + \\frac{C}{x^2}$."
+      },
+      {
+        id: 89, chapter: 7,
+        q: "Phương trình Bernoulli $y'+y=e^xy^2$. Đặt $v=y^{-1}$ thì phương trình tuyến tính theo $v$ là:",
+        options: { A: "$v'-v=-e^x$", B: "$v'+v=e^x$", C: "$v'-v=e^x$", D: "$v'+v=-e^x$" },
+        answer: "A",
+        explanation: "Chia hai vế cho $y^2$: $y^{-2}y' + y^{-1} = e^x$. Đặt $v=y^{-1} \\Rightarrow v' = -y^{-2}y'$. Thay vào: $-v' + v = e^x \\Leftrightarrow v' - v = -e^x$."
+      },
+      {
+        id: 90, chapter: 7,
+        q: "Nghiệm tổng quát của phương trình $y' - \\frac{2}{x}y = x^2$, với $x>0$, là:",
+        options: {
+          A: "$y=x^3+Cx^2$",
+          B: "$y=\\frac{x^3}{3}+\\frac{C}{x^2}$",
+          C: "$y=x^3+\\frac{C}{x^2}$",
+          D: "$y=x^2+Cx$"
+        },
+        answer: "A",
+        explanation: "Nhân tử tích phân $\\mu(x) = e^{\\int -\\frac{2}{x}dx} = x^{-2}$. Suy ra $(x^{-2}y)' = 1 \\Rightarrow x^{-2}y = x + C \\Rightarrow y = x^3 + Cx^2$."
+      },
+      {
+        id: 91, chapter: 7,
+        q: "Nghiệm tổng quát của phương trình vi phân $y'+2y=6$ là:",
+        options: { A: "$y=3+Ce^{-2x}$", B: "$y=6+Ce^{-2x}$", C: "$y=3+Ce^{2x}$", D: "$y=2+Ce^{-3x}$" },
+        answer: "A",
+        explanation: "Nhân tử tích phân $\\mu(x)=e^{2x}$. Ta có $(e^{2x}y)' = 6e^{2x} \\Rightarrow e^{2x}y = 3e^{2x} + C \\Rightarrow y = 3 + Ce^{-2x}$."
+      },
+      {
+        id: 92, chapter: 7,
+        q: "Với phương trình Bernoulli $y'+y=xy^2$, đặt $v=y^{-1}$ (xét $y\\neq 0$). Phương trình tuyến tính của $v$ là:",
+        options: { A: "$v'+v=x$", B: "$v'-v=-x$", C: "$v'-v=x$", D: "$v'+v=-x$" },
+        answer: "B",
+        explanation: "Chia hai vế cho $y^2$: $y^{-2}y' + y^{-1} = x$. Đặt $v=y^{-1} \\Rightarrow v'=-y^{-2}y'$, suy ra $-v'+v=x \\Leftrightarrow v'-v=-x$."
+      },
+
+      // --- CHƯƠNG 8 (93 - 100) ---
+      {
+        id: 93, chapter: 8,
+        q: "Nghiệm tổng quát của phương trình sai phân $y_{n+1}-3y_n=0$ là:",
+        options: { A: "$y_n=C\\cdot 3^n$", B: "$y_n=C\\cdot n^3$", C: "$y_n=C\\cdot(-3)^n$", D: "$y_n=3n+C$" },
+        answer: "A",
+        explanation: "Phương trình đặc trưng $\\lambda - 3 = 0 \\Rightarrow \\lambda = 3$. Nghiệm tổng quát $y_n = C\\cdot 3^n$."
+      },
+      {
+        id: 94, chapter: 8,
+        q: "Nghiệm tổng quát của phương trình $y_{n+1}-2y_n=n$ là:",
+        options: { A: "$y_n=C2^n-n-1$", B: "$y_n=C2^n+n+1$", C: "$y_n=C2^n-n+1$", D: "$y_n=C2^n+n-1$" },
+        answer: "A",
+        explanation: "Nghiệm thuần nhất $\\bar{y}_n = C2^n$. Vế phải $n = n\\cdot 1^n$ ($\\beta=1 \\neq 2$, không cộng hưởng) nên chọn $y_n^* = an+b$. Thay vào: $[a(n+1)+b] - 2(an+b) = n \\Leftrightarrow -an + (a-b) = n \\Rightarrow a=-1, b=-1$. Vậy $y_n = C2^n - n - 1$."
+      },
+      {
+        id: 95, chapter: 8,
+        q: "Phương trình sai phân $y_{n+2}-5y_{n+1}+6y_n=0$ có nghiệm tổng quát là:",
+        options: {
+          A: "$y_n=C_1 2^n + C_2 3^n$",
+          B: "$y_n=C_1(-2)^n + C_2(-3)^n$",
+          C: "$y_n=(C_1+C_2 n)2^n$",
+          D: "$y_n=C_1+C_2 6^n$"
+        },
+        answer: "A",
+        explanation: "PT đặc trưng $\\lambda^2 - 5\\lambda + 6 = 0 \\Leftrightarrow \\lambda_1=2, \\lambda_2=3$. Nghiệm tổng quát $y_n = C_1 2^n + C_2 3^n$."
+      },
+      {
+        id: 96, chapter: 8,
+        q: "Xét $y_{n+2}-5y_{n+1}+6y_n=4^n$. Dạng nghiệm riêng nên chọn là:",
+        options: { A: "$A4^n$", B: "$An4^n$", C: "$A2^n+B3^n$", D: "$An+B$" },
+        answer: "A",
+        explanation: "PT đặc trưng có nghiệm $\\lambda_1=2, \\lambda_2=3$. Do $\\beta=4$ không trùng nghiệm đặc trưng (không cộng hưởng) nên chọn dạng nghiệm riêng $y_n^* = A4^n$."
+      },
+      {
+        id: 97, chapter: 8,
+        q: "Nghiệm tổng quát của phương trình $y_{n+1}-3y_n=2$ là:",
+        options: { A: "$y_n=C3^n-1$", B: "$y_n=C3^n+1$", C: "$y_n=C2^n-1$", D: "$y_n=3n+2$" },
+        answer: "A",
+        explanation: "Nghiệm thuần nhất $\\bar{y}_n = C3^n$. Chọn nghiệm riêng hằng $y_n^* = k$: $k - 3k = 2 \\Leftrightarrow -2k=2 \\Leftrightarrow k=-1$. Vậy $y_n = C3^n - 1$."
+      },
+      {
+        id: 98, chapter: 8,
+        q: "Xét $y_{n+2}-4y_{n+1}+3y_n=5^n$. Nghiệm tổng quát có dạng:",
+        options: {
+          A: "$y_n=C_1 1^n + C_2 3^n + A5^n$",
+          B: "$y_n=C_1 1^n + C_2 3^n + An5^n$",
+          C: "$y_n=(C_1+C_2 n)3^n + A5^n$",
+          D: "$y_n=C_1 5^n + C_2 3^n + An$"
+        },
+        answer: "A",
+        explanation: "PT đặc trưng $\\lambda^2 - 4\\lambda + 3 = 0 \\Rightarrow \\lambda_1=1, \\lambda_2=3$. Vì $\\beta=5$ không là nghiệm đặc trưng nên $y_n^* = A5^n$. Tổng quát: $y_n = C_1 1^n + C_2 3^n + A5^n$."
+      },
+      {
+        id: 99, chapter: 8,
+        q: "Nghiệm tổng quát của phương trình sai phân $y_{n+1}-3y_n=2$ là:",
+        options: { A: "$y_n=C3^n+1$", B: "$y_n=C2^n-1$", C: "$y_n=C3^n-1$", D: "$y_n=C3^n-2$" },
+        answer: "C",
+        explanation: "PT đặc trưng $\\lambda = 3 \\Rightarrow \\bar{y}_n = C3^n$. Nghiệm riêng $y_n^* = k \\Rightarrow k - 3k = 2 \\Rightarrow k = -1$. Vậy $y_n = C3^n - 1$."
+      },
+      {
+        id: 100, chapter: 8,
+        q: "Nghiệm tổng quát của $y_{n+2}-5y_{n+1}+6y_n=4^n$ là:",
+        options: {
+          A: "$y_n=C_1 2^n+C_2 3^n+4^n$",
+          B: "$y_n=C_1 2^n+C_2 3^n+n4^n$",
+          C: "$y_n=C_1 2^n+C_2 3^n+2\\cdot 4^n$",
+          D: "$y_n=C_1 2^n+C_2 3^n+\\frac{1}{2}4^n$"
+        },
+        answer: "D",
+        explanation: "Nghiệm thuần nhất $\\bar{y}_n = C_1 2^n + C_2 3^n$. Chọn $y_n^* = A4^n$, thay vào: $A4^{n+2} - 5A4^{n+1} + 6A4^n = 4^n \\Leftrightarrow A(16 - 20 + 6) = 1 \\Leftrightarrow 2A = 1 \\Leftrightarrow A = \\frac{1}{2}$. Vậy $y_n = C_1 2^n + C_2 3^n + \\frac{1}{2}4^n$."
+      }
+    ];
+
+    // TRẠNG THÁI ỨNG DỤNG
+    const STORAGE_KEY = "toan_ung_dung_100_answers_v1";
+    let userAnswers = {}; // { [questionId]: "A" | "B" | "C" | "D" }
+    let questionOrder = QUESTIONS.map(q => q.id);
+    let isShuffled = false;
+    let currentChapter = "all";
+    let currentStatus = "all";
+    let viewMode = "single"; // "single" | "list"
+    let currentFilteredIndex = 0;
+
+    // Tải dữ liệu đã lưu từ localStorage (nếu có)
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) userAnswers = JSON.parse(saved);
+    } catch (e) {
+      userAnswers = {};
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userAnswers));
+      } catch (e) {}
+    }
+
+    // Lấy danh sách câu hỏi sau khi áp dụng bộ lọc và thứ tự
+    function getFilteredQuestions() {
+      const qMap = new Map(QUESTIONS.map(q => [q.id, q]));
+      return questionOrder
+        .map(id => qMap.get(id))
+        .filter(q => {
+          if (currentChapter !== "all" && String(q.chapter) !== currentChapter) {
+            return false;
+          }
+          const ans = userAnswers[q.id];
+          if (currentStatus === "unanswered" && ans) return false;
+          if (currentStatus === "wrong" && (!ans || ans === q.answer)) return false;
+          return true;
+        });
+    }
+
+    // Render KaTeX cho một phần tử DOM
+    function renderMath(element) {
+      if (typeof renderMathInElement === "function" && element) {
+        renderMathInElement(element, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "\\[", right: "\\]", display: true }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // Cập nhật thanh thống kê trên cùng
+    function updateStats() {
+      const total = QUESTIONS.length;
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+
+      QUESTIONS.forEach(q => {
+        const ans = userAnswers[q.id];
+        if (ans) {
+          answered++;
+          if (ans === q.answer) correct++;
+          else wrong++;
+        }
+      });
+
+      const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+      document.getElementById("stat-progress").textContent = `${answered}/${total}`;
+      document.getElementById("stat-correct").textContent = correct;
+      document.getElementById("stat-wrong").textContent = wrong;
+      document.getElementById("stat-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("progress-bar").style.width = `${(answered / total) * 100}%`;
+    }
+
+    // Tạo HTML cho một thẻ câu hỏi
+    function buildQuestionCardHTML(q, displayIndex) {
+      const userChoice = userAnswers[q.id];
+      const isAnswered = Boolean(userChoice);
+      const isCorrect = isAnswered && userChoice === q.answer;
+
+      // Xây dựng các nút đáp án A, B, C, D
+      const optionKeys = ["A", "B", "C", "D"];
+      const optionsHTML = optionKeys.map(key => {
+        let btnStyle = "bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 text-slate-800";
+        let badgeStyle = "bg-slate-100 text-slate-700 border-slate-300";
+
+        if (isAnswered) {
+          if (key === q.answer) {
+            btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500";
+            badgeStyle = "bg-emerald-600 text-white border-emerald-600";
+          } else if (key === userChoice && userChoice !== q.answer) {
+            btnStyle = "bg-rose-50 border-rose-500 text-rose-950 ring-1 ring-rose-500";
+            badgeStyle = "bg-rose-600 text-white border-rose-600";
+          } else {
+            btnStyle = "bg-slate-50/70 border-slate-200 text-slate-500 opacity-80";
+            badgeStyle = "bg-slate-100 text-slate-400 border-slate-200";
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="selectAnswer(${q.id}, '${key}')"
+            class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition-all duration-150 flex items-start gap-3 cursor-pointer ${btnStyle}"
+          >
+            <span class="w-7 h-7 rounded-lg border font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">
+              ${key}
+            </span>
+            <span class="math-wrap text-sm sm:text-base leading-relaxed flex-1">
+              ${q.options[key]}
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      // Khung thông báo Đúng/Sai + Lời giải chi tiết (BẮT BUỘC hiển thị khi đã chọn)
+      let feedbackHTML = "";
+      if (isAnswered) {
+        const statusBanner = isCorrect
+          ? `<div class="flex items-center gap-2 text-emerald-800 bg-emerald-100/80 border border-emerald-300 rounded-xl px-4 py-2.5 font-bold text-sm sm:text-base">
+               <span class="text-lg">✅</span> Chính xác! Bạn đã chọn đúng đáp án ${q.answer}.
+             </div>`
+          : `<div class="flex items-center gap-2 text-rose-800 bg-rose-100/80 border border-rose-300 rounded-xl px-4 py-2.5 font-bold text-sm sm:text-base">
+               <span class="text-lg">❌</span> Chưa chính xác! Đáp án đúng là <span class="underline">${q.answer}</span>.
+             </div>`;
+
+        feedbackHTML = `
+          <div class="mt-5 space-y-3 animate-explanation">
+            ${statusBanner}
+            <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4">
+              <div class="flex items-center gap-2 text-blue-800 font-bold text-sm uppercase tracking-wide mb-1.5">
+                <span>💡</span> Lời giải chi tiết
+              </div>
+              <div class="math-wrap text-sm sm:text-base text-slate-800 leading-relaxed">
+                ${q.explanation}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <article id="q-card-${q.id}" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
+              ${CHAPTER_NAMES[q.chapter]}
+            </span>
+            <span class="text-xs font-bold text-slate-400">
+              Câu ${q.id}
+            </span>
+          </div>
+
+          <div class="math-wrap text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-5">
+            <span class="text-blue-700 font-bold mr-1">Câu ${q.id}.</span> ${q.q}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${optionsHTML}
+          </div>
+
+          ${feedbackHTML}
+        </article>
+      `;
+    }
+
+    // Xử lý khi người dùng chọn đáp án
+    window.selectAnswer = function(questionId, optionKey) {
+      userAnswers[questionId] = optionKey;
+      saveProgress();
+      updateStats();
+
+      if (viewMode === "single") {
+        renderQuizArea();
+        renderNavigator();
+      } else {
+        // Trong chế độ danh sách, cập nhật trực tiếp thẻ câu hỏi đó để tránh giật cuộn
+        const q = QUESTIONS.find(item => item.id === questionId);
+        const cardEl = document.getElementById(`q-card-${questionId}`);
+        if (q && cardEl) {
+          const temp = document.createElement("div");
+          temp.innerHTML = buildQuestionCardHTML(q, 0).trim();
+          const newCard = temp.firstElementChild;
+          cardEl.replaceWith(newCard);
+          renderMath(newCard);
+        }
+        renderNavigator();
+      }
+    };
+
+    // Render khu vực câu hỏi chính
+    function renderQuizArea() {
+      const container = document.getElementById("quiz-container");
+      const navControls = document.getElementById("single-nav-controls");
+      const filtered = getFilteredQuestions();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
+            <div class="text-4xl mb-3">📭</div>
+            <h3 class="text-base font-bold text-slate-800 mb-1">Không có câu hỏi nào phù hợp</h3>
+            <p class="text-sm text-slate-500">Hãy thử thay đổi bộ lọc Chương hoặc Trạng thái ở thanh công cụ phía trên.</p>
+          </div>
+        `;
+        navControls.classList.add("hidden");
+        return;
+      }
+
+      if (currentFilteredIndex >= filtered.length) {
+        currentFilteredIndex = filtered.length - 1;
+      }
+      if (currentFilteredIndex < 0) currentFilteredIndex = 0;
+
+      if (viewMode === "single") {
+        const q = filtered[currentFilteredIndex];
+        container.innerHTML = buildQuestionCardHTML(q, currentFilteredIndex);
+        navControls.classList.remove("hidden");
+
+        document.getElementById("single-counter").textContent = `Câu ${currentFilteredIndex + 1} / ${filtered.length}`;
+        document.getElementById("btn-prev").disabled = currentFilteredIndex === 0;
+        document.getElementById("btn-next").disabled = currentFilteredIndex === filtered.length - 1;
+      } else {
+        container.innerHTML = `<div class="space-y-4">${filtered.map((q, idx) => buildQuestionCardHTML(q, idx)).join("")}</div>`;
+        navControls.classList.add("hidden");
+      }
+
+      renderMath(container);
+    }
+
+    // Render bảng lưới số câu (Navigator)
+    function renderNavigator() {
+      const grid = document.getElementById("question-grid");
+      const filtered = getFilteredQuestions();
+      document.getElementById("nav-total-count").textContent = filtered.length;
+
+      const activeId = (viewMode === "single" && filtered[currentFilteredIndex])
+        ? filtered[currentFilteredIndex].id
+        : null;
+
+      grid.innerHTML = filtered.map((q, idx) => {
+        const ans = userAnswers[q.id];
+        let cls = "bg-white text-slate-700 border-slate-200 hover:border-blue-400";
+
+        if (ans) {
+          if (ans === q.answer) {
+            cls = "bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600";
+          } else {
+            cls = "bg-rose-500 text-white border-rose-600 hover:bg-rose-600";
+          }
+        }
+
+        if (q.id === activeId) {
+          cls += " ring-2 ring-blue-600 ring-offset-1 font-extrabold";
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="jumpToQuestion(${idx}, ${q.id})"
+            class="h-9 rounded-lg border text-xs font-semibold transition flex items-center justify-center cursor-pointer ${cls}"
+            title="Câu ${q.id}"
+          >
+            ${q.id}
+          </button>
+        `;
+      }).join("");
+    }
+
+    // Nhảy tới câu hỏi khi nhấn vào bảng lưới
+    window.jumpToQuestion = function(filteredIdx, questionId) {
+      if (viewMode === "single") {
+        currentFilteredIndex = filteredIdx;
+        renderQuizArea();
+        renderNavigator();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const el = document.getElementById(`q-card-${questionId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    };
+
+    // Gắn sự kiện cho các nút điều khiển
+    document.getElementById("filter-chapter").addEventListener("change", (e) => {
+      currentChapter = e.target.value;
+      currentFilteredIndex = 0;
+      renderQuizArea();
+      renderNavigator();
+    });
+
+    document.getElementById("filter-status").addEventListener("change", (e) => {
+      currentStatus = e.target.value;
+      currentFilteredIndex = 0;
+      renderQuizArea();
+      renderNavigator();
+    });
+
+    document.getElementById("btn-mode-single").addEventListener("click", () => {
+      viewMode = "single";
+      document.getElementById("btn-mode-single").className = "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-blue-700 shadow-sm transition";
+      document.getElementById("btn-mode-list").className = "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+      renderQuizArea();
+      renderNavigator();
+    });
+
+    document.getElementById("btn-mode-list").addEventListener("click", () => {
+      viewMode = "list";
+      document.getElementById("btn-mode-list").className = "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-blue-700 shadow-sm transition";
+      document.getElementById("btn-mode-single").className = "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+      renderQuizArea();
+      renderNavigator();
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (currentFilteredIndex > 0) {
+        currentFilteredIndex--;
+        renderQuizArea();
+        renderNavigator();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      const filtered = getFilteredQuestions();
+      if (currentFilteredIndex < filtered.length - 1) {
+        currentFilteredIndex++;
+        renderQuizArea();
+        renderNavigator();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("btn-shuffle").addEventListener("click", () => {
+      // Thuật toán Fisher-Yates
+      for (let i = questionOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questionOrder[i], questionOrder[j]] = [questionOrder[j], questionOrder[i]];
+      }
+      isShuffled = true;
+      document.getElementById("shuffle-badge").classList.remove("hidden");
+      currentFilteredIndex = 0;
+      renderQuizArea();
+      renderNavigator();
+    });
+
+    // Modal Làm lại toàn bộ
+    const resetModal = document.getElementById("reset-modal");
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    });
+
+    document.getElementById("btn-cancel-reset").addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+
+    document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+      userAnswers = {};
+      questionOrder = QUESTIONS.map(q => q.id);
+      isShuffled = false;
+      document.getElementById("shuffle-badge").classList.add("hidden");
+      currentChapter = "all";
+      currentStatus = "all";
+      document.getElementById("filter-chapter").value = "all";
+      document.getElementById("filter-status").value = "all";
+      currentFilteredIndex = 0;
+      saveProgress();
+      updateStats();
+      renderQuizArea();
+      renderNavigator();
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+
+    // Khởi tạo khi toàn bộ trang và KaTeX đã tải xong
+    window.addEventListener("load", () => {
+      updateStats();
+      renderQuizArea();
+      renderNavigator();
+    });
+  </script>
+</body>
+</html>
